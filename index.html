@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MPA Cloud - Sistema Unificado</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <style>
+        :root { --primary: #004494; --success: #28a745; --accent: #ffc107; --bg: #f4f7f6; --danger: #dc3545; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; color: #333; }
+        .hidden { display: none !important; }
+        
+        /* Auth & Containers */
+        .auth-container { max-width: 400px; margin: 40px auto; padding: 25px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        .section-card { background: white; padding: 15px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        
+        input, select { width: 100%; height: 45px; margin: 8px 0; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1em; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        
+        /* Navigation */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; border-top: 1px solid #ddd; padding: 12px 0; z-index: 100; }
+        .nav-item { font-size: 0.75em; text-align: center; color: #888; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+
+        .content { padding: 15px; padding-bottom: 90px; max-width: 600px; margin: auto; }
+        h3 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 1.1em; margin-top: 0; }
+        label { font-size: 0.8em; font-weight: bold; color: #666; display: block; margin-top: 10px; }
+        
+        /* Listas de items agregados */
+        .item-row { background: #f8f9fa; padding: 10px; border-radius: 8px; margin-top: 5px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85em; border-left: 4px solid var(--primary); }
+        .remove-btn { color: var(--danger); font-weight: bold; cursor: pointer; padding: 5px 10px; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div id="auth-screen" class="auth-container">
+    <div id="login-form">
+        <h2 style="color:var(--primary)">MPA CLOUD</h2>
+        <input type="email" id="login-email" placeholder="Email">
+        <input type="password" id="login-pass" placeholder="Contraseña">
+        <button class="btn btn-primary" onclick="login()">INICIAR SESIÓN</button>
+        <p style="font-size: 0.85em; margin-top: 20px;">
+            ¿No tienes cuenta? <span onclick="toggleAuth()" style="color:var(--primary); cursor:pointer; font-weight:bold;">Regístrate aquí</span>
+        </p>
+    </div>
+
+    <div id="register-form" class="hidden">
+        <h3>Nuevo Registro</h3>
+        <input type="email" id="reg-email" placeholder="Email de contacto">
+        <input type="password" id="reg-pass1" placeholder="Contraseña (mín. 8 caracteres)">
+        <input type="password" id="reg-pass2" placeholder="Repite la contraseña">
+        <button class="btn btn-primary" onclick="register()">CREAR CUENTA</button>
+        <p onclick="toggleAuth()" style="font-size: 0.85em; color: var(--primary); cursor:pointer; margin-top:15px;">Volver al Login</p>
+    </div>
+</div>
+
+<div id="main-app" class="hidden">
+    <div class="content">
+        
+        <div id="sec-material" class="section">
+            <div class="section-card">
+                <h3>📦 Reporte de Instalación</h3>
+                <input type="text" id="mat-orden" placeholder="Nº Orden (SA-xxxxxx)">
+                <input type="date" id="mat-fecha">
+                <select id="mat-tipo">
+                    <option value="">-- Seleccionar Material --</option>
+                    <optgroup label="CLIMAX">
+                        <option value="KIT CLIMAX">KIT CLIMAX</option>
+                        <option value="CENTRAL CLIMAX RADIO 4G/IP">CENTRAL CLIMAX RADIO 4G/IP</option>
+                        <option value="TECLADO CLIMAX KEYPAD">TECLADO CLIMAX KEYPAD</option>
+                        <option value="MAGNÉTICO CLIMAX MDC-3">MAGNÉTICO CLIMAX MDC-3</option>
+                        <option value="INERCIAL CLIMAX DCSV-29">INERCIAL CLIMAX DCSV-29</option>
+                        <option value="VOLUMÉTRICO CLIMAX IR-29">VOLUMÉTRICO CLIMAX IR-29</option>
+                        <option value="VOLUMÉTRICO VST-892">VOLUMÉTRICO VST-892</option>
+                        <option value="PIRCAM OUTDOOR CLIMAX">PIRCAM OUTDOOR CLIMAX</option>
+                        <option value="CLIMAX DETECTOR CON CAMARA">CLIMAX DETECTOR CON CAMARA</option>
+                        <option value="BOTÓN PÁNICO CLIMAX PB-15">BOTÓN PÁNICO CLIMAX PB-15</option>
+                        <option value="PULSERA EMERGENCIA CLIMAX">PULSERA EMERGENCIA CLIMAX</option>
+                        <option value="MANDO CLIMAX RC-15">MANDO CLIMAX RC-15</option>
+                        <option value="REPETIDOR CLIMAX RP-29">REPETIDOR CLIMAX RP-29</option>
+                        <option value="HUMOS CLIMAX SD-32">HUMOS CLIMAX SD-32</option>
+                    </optgroup>
+                    <optgroup label="PROVIEW / RSI">
+                        <option value="FUENTE CENTRAL PROVIEW WIP">FUENTE CENTRAL PROVIEW WIP</option>
+                        <option value="CENTRAL PROVIEW RSI WIP210">CENTRAL PROVIEW RSI WIP210</option>
+                        <option value="TECLADO+2 TAG PROVIEW WMB">TECLADO+2 TAG PROVIEW WMB</option>
+                        <option value="MAGNÉTICO PROVIEW">MAGNÉTICO PROVIEW</option>
+                        <option value="VOLUMETRICO CAM PROVIEW IMV200">VOLUMETRICO CAM PROVIEW IMV200</option>
+                        <option value="VOLUMETRICO PROVIEW IMD200">VOLUMETRICO PROVIEW IMD200</option>
+                        <option value="MANDO PROVIEW KF240">MANDO PROVIEW KF240</option>
+                        <option value="SIRENA INTERIOR RSI WIS100">SIRENA INTERIOR RSI WIS100</option>
+                        <option value="TAG PROXIMIDAD PROVIEW">TAG PROXIMIDAD PROVIEW</option>
+                        <option value="HUMOS RSI PROVIEW">HUMOS RSI PROVIEW</option>
+                    </optgroup>
+                    <optgroup label="CÁMARAS">
+                        <option value="CÁMARA CUBE IP GVMS">CÁMARA CUBE IP GVMS</option>
+                        <option value="PTZ V3 IP INDOOR GVMS">PTZ V3 IP INDOOR GVMS</option>
+                        <option value="PR_DOMO_V3 DAHUA IP">PR_DOMO_V3 DAHUA IP</option>
+                    </optgroup>
+                </select>
+                <input type="number" id="mat-cant" value="1" min="1">
+                <button class="btn btn-success" onclick="addMaterial()">+ AÑADIR MATERIAL</button>
+                <div id="lista-material" style="margin-top:10px;"></div>
+                <button class="btn btn-primary" style="margin-top:20px;" onclick="uploadData('material')">☁️ GUARDAR SEMANA EN NUBE</button>
+            </div>
+        </div>
+
+        <div id="sec-mensual" class="section hidden">
+            <div class="section-card">
+                <h3>🗓️ Actividad Mensual</h3>
+                <label>Mes de reporte:</label>
+                <input type="month" id="mes-reporte">
+                <label>Días Trabajados Totales:</label>
+                <input type="number" id="dias-trab" placeholder="0">
+                
+                <h3 style="margin-top:20px; border-top:1px solid #eee; padding-top:10px;">🚀 Addons Vendidos</h3>
+                <input type="text" id="add-orden" placeholder="Nº Orden Addon">
+                <select id="add-tipo">
+                    <option value="">-- Seleccionar Addon --</option>
+                    <option value="KIT CLIMAX">KIT CLIMAX</option>
+                    <option value="TECLADO CLIMAX">TECLADO CLIMAX</option>
+                    <option value="MAGNÉTICO CLIMAX">MAGNÉTICO CLIMAX</option>
+                    <option value="CÁMARA IP">CÁMARA IP</option>
+                    <option value="SIRENA">SIRENA</option>
+                </select>
+                <button class="btn btn-success" onclick="addAddon()">+ AÑADIR VENTA</button>
+                <div id="lista-addons"></div>
+                
+                <button class="btn btn-primary" style="margin-top:20px;" onclick="uploadData('mensual')">☁️ GUARDAR MES EN NUBE</button>
+            </div>
+        </div>
+
+        <div id="sec-perfil" class="section hidden">
+            <div class="section-card" style="text-align:center;">
+                <h3>Mi Usuario</h3>
+                <p id="user-display-email" style="font-weight:bold; color:var(--primary);"></p>
+                <hr>
+                <button class="btn" style="background:#666; color:white;" onclick="logout()">CERRAR SESIÓN</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="showSec('material', this)">📦<br>Material</div>
+        <div class="nav-item" onclick="showSec('mensual', this)">🗓️<br>Mensual</div>
+        <div class="nav-item" onclick="showSec('perfil', this)">👤<br>Perfil</div>
+    </div>
+</div>
+
+<script>
+    // CREDENCIALES DE JOSE
+    const firebaseConfig = {
+        apiKey: "AIzaSyCv5vVOAHjfC6JLl_TN8GmSUBjyHe6oWgs",
+        authDomain: "app-mpa-cloud.firebaseapp.com",
+        projectId: "app-mpa-cloud",
+        storageBucket: "app-mpa-cloud.firebasestorage.app",
+        messagingSenderId: "575213057495",
+        appId: "1:575213057495:web:16ed51935bc8a00a83c792"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let tempMaterial = [];
+    let tempAddons = [];
+
+    // --- SISTEMA DE USUARIOS ---
+    function register() {
+        const email = document.getElementById('reg-email').value;
+        const p1 = document.getElementById('reg-pass1').value;
+        const p2 = document.getElementById('reg-pass2').value;
+        if(p1 !== p2) return alert("Las contraseñas no coinciden.");
+        if(p1.length < 8) return alert("La clave debe tener al menos 8 caracteres.");
+
+        auth.createUserWithEmailAndPassword(email, p1)
+            .then(res => {
+                res.user.sendEmailVerification();
+                alert("Cuenta creada. Revisa tu email para verificarla antes de entrar.");
+                toggleAuth();
+            }).catch(e => alert("Error: " + e.message));
+    }
+
+    function login() {
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-pass').value;
+        auth.signInWithEmailAndPassword(email, pass)
+            .then(res => {
+                if(!res.user.emailVerified) {
+                    alert("Primero debes verificar tu email pulsando el link que te enviamos.");
+                    auth.signOut();
+                }
+            }).catch(e => alert("Acceso fallido: " + e.message));
+    }
+
+    auth.onAuthStateChanged(user => {
+        if (user && user.emailVerified) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('user-display-email').innerText = user.email;
+        } else {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+    });
+
+    // --- GESTIÓN DE LISTAS ---
+    function addMaterial() {
+        const orden = document.getElementById('mat-orden').value;
+        const tipo = document.getElementById('mat-tipo').value;
+        const cant = document.getElementById('mat-cant').value;
+        const fecha = document.getElementById('mat-fecha').value;
+        if(!orden || !tipo || !fecha) return alert("Faltan datos");
+        tempMaterial.push({orden, tipo, cant, fecha});
+        renderList('lista-material', tempMaterial);
+    }
+
+    function addAddon() {
+        const orden = document.getElementById('add-orden').value;
+        const tipo = document.getElementById('add-tipo').value;
+        if(!orden || !tipo) return alert("Faltan datos");
+        tempAddons.push({orden, tipo, cant: 1});
+        renderList('lista-addons', tempAddons);
+    }
+
+    function renderList(id, arr) {
+        const cont = document.getElementById(id);
+        cont.innerHTML = "";
+        arr.forEach((item, i) => {
+            cont.innerHTML += `<div class="item-row">
+                <span><strong>${item.orden}</strong> - ${item.tipo} (${item.cant})</span>
+                <span class="remove-btn" onclick="removeItem('${id}', ${i})">×</span>
+            </div>`;
+        });
+    }
+
+    function removeItem(id, index) {
+        if(id === 'lista-material') tempMaterial.splice(index, 1);
+        else tempAddons.splice(index, 1);
+        renderList(id, id === 'lista-material' ? tempMaterial : tempAddons);
+    }
+
+    // --- GUARDADO EN FIREBASE ---
+    function uploadData(coleccion) {
+        const user = auth.currentUser;
+        let payload = {};
+
+        if(coleccion === 'material') {
+            if(tempMaterial.length === 0) return alert("No hay materiales para guardar.");
+            payload = { userId: user.uid, email: user.email, fecha_registro: new Date().toISOString(), reporte: tempMaterial };
+        } else {
+            const mes = document.getElementById('mes-reporte').value;
+            if(!mes) return alert("Indica el mes.");
+            payload = { 
+                userId: user.uid, 
+                email: user.email, 
+                mes: mes, 
+                dias_trabajados: document.getElementById('dias-trab').value,
+                addons: tempAddons 
+            };
+        }
+
+        db.collection(coleccion).add(payload).then(() => {
+            alert("✅ Datos guardados en la nube.");
+            if(coleccion === 'material') { tempMaterial = []; renderList('lista-material', []); }
+            else { tempAddons = []; renderList('lista-addons', []); }
+        }).catch(e => alert("Error: " + e.message));
+    }
+
+    // --- NAVEGACIÓN ---
+    function toggleAuth() {
+        document.getElementById('login-form').classList.toggle('hidden');
+        document.getElementById('register-form').classList.toggle('hidden');
+    }
+    function showSec(sec, el) {
+        document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('sec-' + sec).classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+    }
+    function logout() { auth.signOut(); }
+</script>
+</body>
+</html>
